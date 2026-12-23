@@ -177,6 +177,24 @@ describe("MCP protocol", function()
 			end
 		end)
 
+		it("checks Host and Origin before the token, and the token before it reads the body", function()
+			local wrong = { ["mcp-protocol-version"] = LEGACY, authorization = "Bearer wrong" }
+			assert.are.equals(401, (send({ body = "{not json", headers = wrong })))
+			wrong.host = "evil.example:" .. PORT
+			assert.are.equals(403, (send({ body = "{not json", headers = wrong })))
+			wrong.host, wrong.origin = nil, "https://evil.example"
+			assert.are.equals(403, (send({ body = "{not json", headers = wrong })))
+			-- Refused as not found or not allowed, they still say nothing about the token
+			assert.are.equals(404, (send({ path = "/other", message = rpc("ping"), headers = { authorization = "Bearer wrong" } })))
+			assert.are.equals(405, (send({ httpMethod = "GET", body = "", headers = { authorization = "Bearer wrong" } })))
+		end)
+
+		it("takes the endpoint with a query after it, and the content type in any case and with parameters", function()
+			local headers = { ["mcp-protocol-version"] = LEGACY, ["content-type"] = "Application/JSON; charset=utf-8" }
+			assert.are.equals(200, (send({ path = "/mcp?session=1", message = rpc("ping"), headers = headers })))
+			assert.are.equals(404, (send({ path = "/mcp/other", message = rpc("ping"), headers = headers })))
+		end)
+
 		it("requires a JSON body", function()
 			local status = legacy("tools/list", nil, { ["content-type"] = "text/plain" })
 			assert.are.equals(415, status)
@@ -203,6 +221,27 @@ describe("MCP protocol", function()
 			local status, body = send({ body = '{"jsonrpc":"2.0","id":1,"method":"ping","params":[1]}', headers = { ["mcp-protocol-version"] = LEGACY } })
 			assert.are.equals(400, status)
 			assert.are.equals(-32602, body.error.code)
+		end)
+
+		it("says that it takes no batches, and answers an error of its own as an internal error", function()
+			local _, body = send({ body = '[{"jsonrpc":"2.0","id":1,"method":"ping"}]', headers = { ["mcp-protocol-version"] = LEGACY } })
+			assert.is_truthy(body.error.message:find("batches are not supported", 1, true))
+			protocol.options.tools.list = function()
+				error("no list today")
+			end
+			local status, failed = legacy("tools/list")
+			assert.are.equals(500, status)
+			assert.are.equals(-32603, failed.error.code)
+			assert.is_truthy(failed.error.message:find("no list today", 1, true))
+			assert.are.equals(1, failed.id)
+		end)
+
+		it("takes null for params and for a tool's arguments as left out", function()
+			local headers = { ["mcp-protocol-version"] = LEGACY }
+			assert.are.equals(200, (send({ body = '{"jsonrpc":"2.0","id":1,"method":"ping","params":null}', headers = headers })))
+			local status, body = send({ body = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list","arguments":null}}', headers = headers })
+			assert.are.equals(200, status)
+			assert.is_false(body.result.isError)
 		end)
 
 		it("accepts notifications and client responses with 202 and no body", function()
@@ -465,6 +504,13 @@ describe("MCP protocol", function()
 			assert.are.same({ status = 200, method = "tools/call", detail = "fails", ok = false, message = "it failed; try echo instead" }, logged[2])
 			assert.are.equals(401, logged[3].status)
 			assert.is_false(logged[3].ok)
+		end)
+
+		it("logs a DELETE as a failure, and a refused request with why", function()
+			send({ httpMethod = "DELETE", body = "" })
+			assert.are.same({ status = 405, ok = false, message = "only POST is supported" }, logged[1])
+			legacy("tools/list", nil, { host = "evil.example" })
+			assert.are.same({ status = 403, ok = false, message = "Host must be 127.0.0.1 or localhost with this server's port" }, logged[2])
 		end)
 
 		it("logs a GET for the optional event stream as expected, not as a failure", function()
