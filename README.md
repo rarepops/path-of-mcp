@@ -1,7 +1,9 @@
 # Path of Building 2 Community
 ## Welcome to Path of Building 2, an offline build planner for Path of Exile 2!
 
-> **This fork adds a local MCP server.** To install this version, see [Installing this version](docs/mcp.md#installing-this-version).
+> **Path of MCP** is Path of Building 2 with a local MCP server, so that an AI client such as Claude can read and change the build you have open. To install it, see [Installing this version](docs/mcp.md#installing-this-version).
+>
+> **Credits:** the MCP server is the work of [Filipe Cavalcante](https://github.com/filipecavalc), who develops and releases it at [PathOfBuilding-PoE2-mcp](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp). Path of Building itself is the work of the [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) and its [contributors](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/graphs/contributors). This fork is Filipe's version with a few changes on top, which are offered back there as pull requests.
 
 <p float="middle">
   <img alt="Tree tab" src="https://github.com/user-attachments/assets/225bf25f-1ac4-4639-b280-565a24d2a2fc" width="48%" />
