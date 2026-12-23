@@ -688,13 +688,18 @@ describe("MCP trade tools", function()
 			local indexed = LISTINGS[1].listing.indexed
 			local year, month, day, hour, min, sec = indexed:match("^(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)")
 			local now = utc({ year = year, month = month, day = day, hour = hour, min = min, sec = sec }) + 5 * 3600 + 60
-			-- Hours east of UTC now and in 1970: London was an hour ahead then
-			for _, zone in ipairs({ { east = 0, in1970 = 0 }, { east = 1, in1970 = 1 }, { east = 14, in1970 = 14 }, { east = -12, in1970 = -12 }, { east = 0, in1970 = 1 } }) do
+			-- Hours east of UTC now and in 1970 (London was an hour ahead then), and whether it is summer there
+			for _, zone in ipairs({ { east = 0, in1970 = 0 }, { east = 1, in1970 = 1 }, { east = 14, in1970 = 14 }, { east = -12, in1970 = -12 }, { east = 0, in1970 = 1 },
+				{ east = 1, in1970 = 1, summer = true } }) do
 				os.time = function(date)
 					if not date then
 						return now
 					end
 					local hoursEast = tonumber(date.year) < 1972 and zone.in1970 or zone.east
+					-- Fields without isdst are what the clock showed: an hour ahead while daylight saving time holds
+					if zone.summer and date.isdst == nil then
+						hoursEast = hoursEast + 1
+					end
 					-- Windows gives no time for fields before 1970 in UTC, such as the epoch's own east of UTC
 					local time = utc(date) - hoursEast * 3600
 					return time >= 0 and time or nil
@@ -704,7 +709,7 @@ describe("MCP trade tools", function()
 				for _, listing in ipairs(result.listings) do
 					age = listing.listed == indexed and listing.age or age
 				end
-				assert.are.equals("5 hours", age, "UTC" .. (zone.east < 0 and "" or "+") .. zone.east .. ", " .. zone.in1970 .. " in 1970")
+				assert.are.equals("5 hours", age, "UTC" .. (zone.east < 0 and "" or "+") .. zone.east .. ", " .. zone.in1970 .. " in 1970" .. (zone.summer and ", in summer" or ""))
 			end
 		end)
 

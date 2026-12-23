@@ -739,8 +739,9 @@ local function tradeTime(text)
 		return nil
 	end
 	-- os.time reads the fields as local time, so its answer is off by the zone's offset. Reading that answer's UTC fields the
-	-- same way is off by as much again, and the difference takes the offset out. Not the offset at the epoch: a zone may have
-	-- had another one in 1970, and east of UTC Windows gives no time for the epoch's own fields.
+	-- same way is off by as much again, and the difference takes the offset out. Both are read as standard time (isdst = false,
+	-- which "!*t" gives too), so daylight saving time moves neither. Not the offset at the epoch: a zone may have had another
+	-- one in 1970, and east of UTC Windows gives no time for the epoch's own fields.
 	local asLocal = os.time({ year = tonumber(year), month = tonumber(month), day = tonumber(day), hour = tonumber(hour), min = tonumber(min), sec = tonumber(sec), isdst = false })
 	return 2 * asLocal - os.time(os.date("!*t", asLocal))
 end
