@@ -1313,8 +1313,9 @@ local function fileFailure(fmt, ...)
 end
 
 -- Where an entry goes, checked to be inside the builds folder, another place than now, and free: into a folder and under a
--- name as the client gives them, or nil to keep the entry's own. Returns the path relative to the builds folder (a
--- folder's without its final slash) and the folder it is in.
+-- name as the client gives them, or nil to keep the entry's own. A rename or move of the open build's file, or of a folder
+-- it is in, is refused here (checkNotOpen). Returns the path relative to the builds folder (a folder's without its final
+-- slash) and the folder it is in.
 local function newPlace(entry, action, folder, name)
 	local parent = folder and destinationFolder(folder) or entry.parent
 	name = entryName(name) or entry.name

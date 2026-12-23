@@ -177,16 +177,41 @@ describe("MCP protocol", function()
 			end
 		end)
 
-		it("checks Host and Origin before the token, and the token before it reads the body", function()
-			local wrong = { ["mcp-protocol-version"] = LEGACY, authorization = "Bearer wrong" }
-			assert.are.equals(401, (send({ body = "{not json", headers = wrong })))
-			wrong.host = "evil.example:" .. PORT
-			assert.are.equals(403, (send({ body = "{not json", headers = wrong })))
-			wrong.host, wrong.origin = nil, "https://evil.example"
-			assert.are.equals(403, (send({ body = "{not json", headers = wrong })))
-			-- Refused as not found or not allowed, they still say nothing about the token
-			assert.are.equals(404, (send({ path = "/other", message = rpc("ping"), headers = { authorization = "Bearer wrong" } })))
-			assert.are.equals(405, (send({ httpMethod = "GET", body = "", headers = { authorization = "Bearer wrong" } })))
+		it("refuses for the first thing wrong, and looks up the token and reads the body only when their turn comes", function()
+			local headers = { host = "evil.example:" .. PORT, origin = "https://evil.example", authorization = "Bearer wrong", ["content-type"] = "text/plain" }
+			local request = { path = "/other", httpMethod = "GET", body = "{not json", headers = headers }
+			local asked, read
+			protocol.options.getToken = function()
+				asked = asked + 1
+				return TOKEN
+			end
+			local decode = McpProtocol.Decode
+			finally(function()
+				McpProtocol.Decode = decode
+			end)
+			McpProtocol.Decode = function(text)
+				read = read + (text == request.body and 1 or 0)
+				return decode(text)
+			end
+			-- Everything is wrong at first; what a request was refused for is right in the next one
+			for _, step in ipairs({
+				{ status = 403, says = "Host must be", of = headers, wrong = "host" },
+				{ status = 403, says = "Origin not allowed", of = headers, wrong = "origin" },
+				{ status = 404, says = "not found", of = request, wrong = "path" },
+				{ status = 405, says = "only POST", of = request, wrong = "httpMethod" },
+				{ status = 401, says = "bearer token", of = headers, wrong = "authorization", asked = 1 },
+				{ status = 415, says = "Content-Type", of = headers, wrong = "content-type", asked = 1 },
+				{ status = 400, says = "invalid JSON", of = request, wrong = "body", asked = 1, read = 1 },
+			}) do
+				asked, read = 0, 0
+				local status, body = send(request)
+				assert.are.equals(step.status, status, step.says)
+				assert.is_truthy(body.error.message:find(step.says, 1, true), body.error.message)
+				assert.are.equals(step.asked or 0, asked, step.says)
+				assert.are.equals(step.read or 0, read, step.says)
+				assert.are.equals(status == 405, logged[#logged].ok, step.says)
+				step.of[step.wrong] = nil
+			end
 		end)
 
 		it("takes the endpoint with a query after it, and the content type in any case and with parameters", function()

@@ -320,7 +320,8 @@ end
 local RUNE_BEHAVIOUR_SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots" }
 local NO_SOCKET_SLOTS = { "Jewel", "Flask", "Belt", "Ring", "Amulet", "Charm" }
 
--- Which of the Query Options that not every row has the dialog shows for this one, by the argument that sets each.
+-- Which of the Query Options that only some rows have the dialog shows for this one, by argument; stats stands for required
+-- and blocked.
 local function offeredOptions(row, slotName)
 	local forSlot = not row.unique
 	return {
@@ -991,8 +992,10 @@ searchInput.offset = { type = "integer", minimum = 0, description = "How many li
 -- The Query Options choices, which a link or a ready query does not take.
 local GENERATED_ONLY = { "listingType", "includeCorrupted", "includeMirrored", "runeBehaviour", "anointBehaviour", "jewelType", "maxPrice", "maxPriceCurrency", "maxLevel", "sockets", "required", "blocked" }
 
--- What a call searches for: a link or a ready query as it is, or the weighted search for its row, still being worked out
--- (generating is its work, until it is done). The league is looked up too, when neither names it.
+-- What a call searches for: its kind ("link", "query" or "generated"), the row and slot it is for, the weights that measure
+-- its listings, its league (or leagueErr), sortBy, pages and notes. A link adds link and queryId. A generated search is
+-- still being worked out: generating is that work, and fills in the rest, with query and choices, when it is done. A ready
+-- query is read from args when the search starts; only its league is looked up here, as the other two name their own.
 local function plannedSearch(build, args)
 	local itemsTab = build.itemsTab
 	local tradeQuery = itemsTab.tradeQuery

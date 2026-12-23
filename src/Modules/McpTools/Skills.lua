@@ -1546,7 +1546,7 @@ local function changeLibrary(build, args, ctx)
 	}
 end
 
--- skills_minions' actions.
+-- skills_minions' actions: each takes the build, the arguments and the call's ctx, and returns the result.
 local MINION_ACTIONS = { add = changeLibrary, remove = changeLibrary }
 
 function MINION_ACTIONS.list(build, args)

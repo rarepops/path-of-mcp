@@ -714,7 +714,7 @@ local function removeNode(spec, ref, prefix, takenOff)
 end
 
 -- What a request asks for on a passive, checked against what the passive offers: its attribute (index, attribute) or its
--- choice (option, choice), and the weapon set.
+-- choice (option, choice), and the weapon set. Refuses a passive where a class or ascendancy starts.
 local function requestedPassive(spec, request, prefix)
 	local node = findNode(spec, request.node, prefix)
 	local name = clean(node.dn)
