@@ -752,7 +752,8 @@ function buildMode:SyncLoadouts(skipBuildPlannerSync)
 					local configMatch = oneConfig or configName:find(linkMatch, 1, true)
 
 					if skillMatch and itemMatch and configMatch then
-						self.controls.buildLoadouts:SetSel(i)
+						-- without activating its sets, as the active ones may only have its title in theirs
+						self.controls.buildLoadouts:SetSel(i, true)
 						self.activeLoadout = i - 1
 						return treeList, itemList, skillList, configList
 					end
@@ -2827,11 +2828,7 @@ function buildMode:OpenBuildSetManagePopup()
 		new("BuildSetListControl"):BuildSetListControl(nil, { 0, 50, 380, 200 }, self),
 		new("ButtonControl"):ButtonControl(nil, { 0, 260, 90, 20 }, "Done", function()
 			main:ClosePopup()
-			if self.activeLoadout and self.activeLoadout > 0 then
-				self.controls.buildLoadouts:SetSel(self.activeLoadout + 1)
-			else
-				self.controls.buildLoadouts:SetSel(1)
-			end
+			self:SyncLoadouts() -- shows the active loadout in the dropdown again
 		end),
 	})
 end

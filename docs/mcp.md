@@ -402,8 +402,7 @@ them does not mark the build unsaved, so `compare_set` works with a dialog open.
   differences unless `onlyDifferences` is false. Measured on real builds: about 22 KB with every view, 9 to 21 KB per view
   with everything listed, up to 42 KB for every option with `configShowAll`; asking for all of it at once is refused as
   over the 48 KB limit.
-- `compare_copy` copies as the buttons: a tree copy leaves its jewels out and becomes active only with `use`; as in the
-  window, a second copy titled as an earlier one leaves that one active (the result says which tree is active). An item
+- `compare_copy` copies as the buttons: a tree copy leaves its jewels out and becomes active only with `use`. An item
   is equipped only in a slot the open build shows and that takes it (not Ring 3 without the extra ring slot, nor a jewel
   socket its tree does not allocate); copying it to the item list is always allowed. The configuration copy keeps the
   options only the open build has, and the result lists those that still differ. Item copies can be undone with Ctrl+Z;

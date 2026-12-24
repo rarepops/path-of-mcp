@@ -401,6 +401,37 @@ describe("MCP loadouts tools", function()
 			assert.are.equals("Boss gear {b}", build.itemsTab.itemSets[build.itemsTab.activeItemSetId].title)
 		end)
 
+		it("leaves an item set active whose title only contains the loadout's", function()
+			build.itemsTab:NewItemSet(2, "Other")
+			build.itemsTab:NewItemSet(3, "Default (Copy)")
+			for _, version in ipairs({ latestTreeVersion, "0_5" }) do
+				build.treeTab.specList[1] = new("PassiveSpec"):PassiveSpec(build, version)
+				build.treeTab:SetActiveSpec(1)
+				build.itemsTab:SetActiveItemSet(2)
+				ok("loadouts_set", { action = "sync" })
+				build.itemsTab:SetActiveItemSet(3)
+				ok("loadouts_set", { action = "sync" })
+				assert.are.equals(3, build.itemsTab.activeItemSetId, version)
+			end
+		end)
+
+		it("leaves the active tree and sets alone when the Manage dialog is closed", function()
+			build:NewLoadout("Mapping")
+			build.itemsTab:NewItemSet(3, "Other")
+			build.itemsTab:SetActiveItemSet(3)
+			local before = state()
+			local control = build.controls.buildLoadouts
+			control:SetSel(isValueInArray(control.list, "^7^7Manage"))
+			main.popups[1].controls[2].onClick()
+			assert.is_nil(main.popups[1])
+			assert.are.same(before, state())
+			assert.are.equals("^7^7Loadouts:", control:GetSelValue())
+			build.itemsTab:SetActiveItemSet(2)
+			control:SetSel(isValueInArray(control.list, "^7^7Manage"))
+			main.popups[1].controls[2].onClick()
+			assert.are.equals("Mapping", control:GetSelValue())
+		end)
+
 		it("syncs the list with titles changed without it", function()
 			build:NewLoadout("Mapping")
 			build.treeTab.specList[2].title = "Bossing"

@@ -1133,8 +1133,6 @@ local function copyTree(build, ct, index, use, ctx)
 	local active = treeTab.specList[treeTab.activeSpec]
 	return {
 		tree = { index = #treeTab.specList, title = clean(spec.title), active = treeTab.activeSpec == #treeTab.specList },
-		-- Switching to a tree syncs the loadouts, which pick the first tree of a title: a copy titled as
-		-- an earlier one leaves that one active, as in the window.
 		activeTree = { index = treeTab.activeSpec, title = clean(active.title or "Default") },
 	}
 end

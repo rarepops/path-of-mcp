@@ -725,7 +725,7 @@ describe("MCP Compare tools", function()
 			assert.are.equals(2, build.treeTab.activeSpec)
 		end)
 
-		it("says which tree is active when a copy has the title of another, as the window's loadouts pick", function()
+		it("makes the copy active when it has the title of another tree too", function()
 			-- A build on the same tree version as the open one
 			newBuild()
 			frame()
@@ -735,10 +735,10 @@ describe("MCP Compare tools", function()
 			frame()
 			ok("compare_set", { add = { code = codeOf(xml) } })
 			ok("compare_copy", { what = "tree" })
-			-- A second copy titled as the first: Path of Building makes the first one active
+			-- A second copy titled as the first
 			local result = ok("compare_copy", { what = "tree", use = true })
-			assert.is_false(result.tree.active)
-			assert.are.equals(2, result.activeTree.index)
+			assert.is_true(result.tree.active)
+			assert.are.equals(3, result.activeTree.index)
 		end)
 
 		it("copies an item, or equips it in the same slot", function()
