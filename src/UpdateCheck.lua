@@ -220,7 +220,7 @@ local failedFile = false
 local zipFiles = { }
 for index, data in ipairs(updateFiles) do
 	if UpdateProgress then
-		UpdateProgress("Downloading %d/%d", index, #updateFiles)
+		UpdateProgress("Downloading %d%%", (index - 1) / #updateFiles * 100)
 	end
 	local partSources = remoteSources[data.part]
 	local source = partSources[localPlatform] or partSources["any"]
