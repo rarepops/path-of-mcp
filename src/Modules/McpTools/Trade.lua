@@ -324,10 +324,11 @@ local NO_SOCKET_SLOTS = { "Jewel", "Flask", "Belt", "Ring", "Amulet", "Charm" }
 -- and blocked.
 local function offeredOptions(row, slotName)
 	local forSlot = not row.unique
+	local forJewel = forSlot and namedAny(slotName, { "Jewel" })
 	return {
-		runeBehaviour = forSlot and namedAny(slotName, RUNE_BEHAVIOUR_SLOTS),
+		runeBehaviour = forSlot and not forJewel and namedAny(slotName, RUNE_BEHAVIOUR_SLOTS),
 		sockets = forSlot and not namedAny(slotName, NO_SOCKET_SLOTS),
-		jewelType = forSlot and namedAny(slotName, { "Jewel" }),
+		jewelType = forJewel,
 		jewelSocket = not forSlot,
 		stats = forSlot,
 	}

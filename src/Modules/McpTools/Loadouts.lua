@@ -253,20 +253,14 @@ local function managed(entry, verb)
 end
 
 -- A loadout name as the Manage dialog's name box takes it: not blank, at most 100 bytes, and no tree's title
--- (its Save button stays disabled otherwise). copyOrCustom: no {tag} either.
-local function checkName(build, name, copyOrCustom)
+-- (its Save button stays disabled otherwise).
+local function checkName(build, name)
 	if name == nil then
 		T.Fail("Give the loadout a name ('name').")
 	end
 	T.CheckSetTitle(name)
 	if new("BuildSetService"):BuildSetService(build):SpecNameLookup()[name] then
 		T.Fail("A tree is already called '%s', and the Manage dialog takes only a name no tree has; give another.", name)
-	end
-	-- buildMode:CopyLoadout and CustomLoadout look the new loadout up before the list is synced, and fail on a
-	-- {tag} the list does not know yet (a new or renamed loadout is synced first).
-	if copyOrCustom and name:match("{[%w,]+}") then
-		T.Fail("Path of Building fails on a copied or custom loadout named with a {tag}; give a name without one (a new "
-			.. "loadout or a rename may have one).")
 	end
 	return name
 end
@@ -346,7 +340,7 @@ local function plan(build, args)
 		end
 	elseif action == "copy" then
 		local entry = managed(findLoadout(build, entries, args.loadout, "copy", true), "copy")
-		local name = checkName(build, args.name, true)
+		local name = checkName(build, args.name)
 		return function()
 			manageList(build, entry).controls.copy.onClick()
 			saveName(name)
@@ -354,7 +348,7 @@ local function plan(build, args)
 				.. "The copy is now the active loadout.", entry.name, name), true
 		end
 	elseif action == "custom" then
-		local name = checkName(build, args.name, true)
+		local name = checkName(build, args.name)
 		local sources = customSources(build, args)
 		return function()
 			manageList(build).controls.custom.onClick()
@@ -386,14 +380,6 @@ local function plan(build, args)
 		local rows = build.loadoutsList
 		if #rows < 2 then
 			T.Fail("'%s' is the only loadout the Manage dialog lists, and it deletes one only when it lists others.", entry.name)
-		end
-		-- The loadout the Manage dialog switches to afterwards (BuildSetService:DeleteLoadout)
-		local activeLoadout = build.activeLoadout
-		local nextIndex = entry.position == activeLoadout and (entry.position > 1 and entry.position - 1 or entry.position + 1)
-			or activeLoadout or 1
-		if not rows[nextIndex] then
-			T.Fail("Path of Building cannot delete a loadout while a tagged loadout is the one the dropdown shows; switch "
-				.. "to another loadout first.")
 		end
 		return function()
 			manageList(build, entry).controls.delete.onClick()
@@ -437,8 +423,8 @@ T.Tool {
 		.. "asked). 'sync' rebuilds the list from the titles, as the dropdown's Sync. copy and rename default to the active "
 		.. "loadout; rename, copy and delete only take the loadouts the Manage dialog lists (not tagged ones). Name a loadout "
 		.. "by name or position (loadouts_get). Names as the dialog's box takes them: not blank, at most 100 bytes, no "
-		.. "tree's title already; a {tag} in the name (as 'title {tag}') makes a tagged loadout, but not for copy and custom, "
-		.. "where Path of Building fails on it. Everything is checked before anything changes. The result lists the "
+		.. "tree's title already; a {tag} in the name (as 'title {tag}') makes a tagged loadout. Everything is checked before "
+		.. "anything changes. The result lists the "
 		.. "loadouts afterwards as loadouts_get's first page, any loadouts the change took apart ('note'), and the side bar "
 		.. "stats that moved. Loadout changes have no undo, as in "
 		.. "the window; other set changes are made with the Tree, Items, Skills and Configuration tools.",

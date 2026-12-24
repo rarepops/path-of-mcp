@@ -218,10 +218,8 @@ the window; a single tree or set is changed with the Tree, Items, Skills and Con
   new loadout becomes the active one. `rename` retitles the tree and sets, a kind's only set too; `delete` removes them
   except a kind's only set, answers the window's confirmation, and switches to the loadout before it.
 - Names are checked as the dialog's name box checks them: not blank, at most 100 bytes, and not the title of a tree. A
-  `{tag}` in the name makes a tagged loadout with `new` and `rename`; `copy` and `custom` refuse one, as Path of Building
-  fails on it. Rename, copy and delete take only the loadouts the Manage dialog lists; delete needs another listed
-  loadout, and is refused while the dropdown shows a tagged loadout (Path of Building fails there too). Everything is
-  checked before anything changes.
+  `{tag}` in the name makes a tagged loadout. Rename, copy and delete take only the loadouts the Manage dialog lists;
+  delete needs another listed loadout. Everything is checked before anything changes.
 - Deleting the first loadout while it is active leaves Path of Building on the deleted tree; the tool then makes the
   listed tree active, as the tree selector does.
 - A copy can take other loadouts apart (copying a kind's only set means it no longer goes with every tree); the result

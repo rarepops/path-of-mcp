@@ -55,6 +55,15 @@ local function loadGrimPillars()
 	build.modFlag = false
 end
 
+-- A sword with a jewel socket of its own, which the Trader lists as a row
+local function equipJewelledSword()
+	local sword = new("Item"):Item("Rarity: RARE\nGrim Edge\nTwilight Longsword\nSockets: S J")
+	build.itemsTab:AddItem(sword, true)
+	build.itemsTab.slots["Weapon 1"]:SetSelItemId(sword.id)
+	build.itemsTab:PopulateSlots()
+	frame()
+end
+
 -- Call a tool as the client does and let frames pass until it answers. beforeFrame(n) runs before each frame.
 local function call(name, args, beforeFrame)
 	local def = registry.tools.find(name)
@@ -274,8 +283,10 @@ describe("MCP trade tools", function()
 
 		it("refuses the options the dialog does not offer for the row, the first of them, saying where it does", function()
 			loadGrimPillars()
+			equipJewelledSword()
 			for _, case in ipairs({
 				{ "Ring 1", { runeBehaviour = "Keep", sockets = 1 }, "'runeBehaviour' only for weapons, helmets, body armours, gloves and boots; leave it out for Ring 1." },
+				{ "Weapon 1 Jewel Socket 1", { runeBehaviour = "Keep" }, "'runeBehaviour' only" },
 				{ "Ring 1", { sockets = 0, jewelType = "Base" }, "'sockets' only for weapons and armour" },
 				{ "Socket #1", { sockets = 1 }, "'sockets' only for weapons and armour" },
 				{ "Ring 1", { jewelType = "Base", jewelSocket = "Socket #1" }, "'jewelType' only for jewel sockets" },
@@ -310,6 +321,8 @@ describe("MCP trade tools", function()
 			assert.are.same(with({ runeBehaviour = "Copy Current", sockets = 0 }), options("Helmet"))
 			assert.are.same(with({ jewelType = "Base" }), options("Socket #1"))
 			assert.are.same(shared, options("Heart of the Well"))
+			equipJewelledSword()
+			assert.are.same(with({ jewelType = "Base" }), options("Weapon 1 Jewel Socket 1"))
 		end)
 
 		it("gives the generator the choices as the dialog's Execute button does", function()
@@ -1385,6 +1398,13 @@ Grants Skill: Level 5 Firebolt (implicit)
 			assert.are.equals("weapon.bow", result.query.filters.type_filters.filters.category.option)
 			result = ok("trade_price", { item = STAFF, dryRun = true })
 			assert.are.equals("weapon.staff", result.query.filters.type_filters.filters.category.option)
+		end)
+
+		it("searches a targe among targes, not foci", function()
+			loadGrimPillars()
+			local targe = "Rarity: RARE\nGrim Ward\nHardwood Targe\nItem Level: 50\n+40 to maximum Life"
+			local result = ok("trade_price", { item = targe, dryRun = true })
+			assert.are.equals("armour.targe", result.query.filters.type_filters.filters.category.option)
 		end)
 
 		it("loosens a unique to its most important roll, then to its name", function()
