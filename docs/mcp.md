@@ -222,8 +222,6 @@ Configuration tools.
 - Names are checked as the dialog's name box checks them: not blank, at most 100 bytes, and not the title of a tree. A
   `{tag}` in the name makes a tagged loadout. Rename, copy and delete take only the loadouts the Manage dialog lists;
   delete needs another listed loadout. Everything is checked before anything changes.
-- Deleting the first loadout while it is active leaves Path of Building on the deleted tree; the tool then makes the
-  listed tree active, as the tree selector does.
 - A copy can take other loadouts apart (copying a kind's only set means it no longer goes with every tree); the result
   names them.
 - Measured: the Grim Pillars build, 0.5 KB; switching loadouts there, 1.9 KB in 0.13 s; 62 loadouts with titles of about

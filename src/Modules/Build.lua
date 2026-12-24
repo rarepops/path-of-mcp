@@ -991,7 +991,8 @@ function buildMode:SetActiveLoadout(loadout)
 		return
 	end
 
-	if newSpecId ~= self.treeTab.activeSpec then
+	-- deleting a loadout can give this tree the number of the deleted one
+	if newSpecId ~= self.treeTab.activeSpec or self.treeTab.specList[newSpecId] ~= self.spec then
 		self.treeTab:SetActiveSpec(newSpecId, true)
 	end
 	if newItemId ~= self.itemsTab.activeItemSetId then

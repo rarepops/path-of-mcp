@@ -386,13 +386,6 @@ local function plan(build, args)
 			manageList(build, entry).controls.delete.onClick()
 			-- Its confirmation's Delete
 			main.popups[1].controls.confirm.onClick()
-			-- buildMode:DeleteLoadout takes the tree out of the list before switching, and skips the tree when the
-			-- next loadout's tree now has the deleted one's index (deleting the first loadout while it is active):
-			-- the build would go on with the deleted tree. Make the listed one active, as the tree selector does.
-			local treeTab = build.treeTab
-			if build.spec ~= treeTab.specList[treeTab.activeSpec] then
-				treeTab:SetActiveSpec(treeTab.activeSpec)
-			end
 			return s_format("Deleted the loadout '%s': its tree, and its item, skill and configuration sets except a kind's "
 				.. "only set.", entry.name), true
 		end, entry.name
