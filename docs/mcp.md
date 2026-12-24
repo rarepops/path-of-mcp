@@ -207,8 +207,10 @@ The Loadouts tools work through the top bar's Loadouts dropdown and its Manage d
 Delete and New/Copy Custom buttons and their name boxes, the dropdown's Sync), so every change shows in the window and
 marks the build unsaved. Path of Building does not store loadouts: the dropdown lists each tree whose title an item set,
 a skill set and a configuration set share (a kind with only one set goes with every tree), and each `{tag}` that a tree's
-and the sets' titles share ("tagged" loadouts, which the Manage dialog does not list). Loadout changes have no undo, as in
-the window; a single tree or set is changed with the Tree, Items, Skills and Configuration tools.
+and the sets' titles share ("tagged" loadouts, which the Manage dialog does not list). A tree of an older version is listed
+with that version, `[0_5] Leveling`; its sets have the title alone, and go with the newer tree when there is one with the
+same title. Loadout changes have no undo, as in the window; a single tree or set is changed with the Tree, Items, Skills and
+Configuration tools.
 
 - The active loadout is the one whose tree and sets are all active; when the active ones are not one loadout's, there is
   none, and `loadouts_get` still gives the active tree and sets. It also lists the trees and sets no loadout uses (at most

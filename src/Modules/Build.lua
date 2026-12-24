@@ -706,8 +706,10 @@ function buildMode:SyncLoadouts(skipBuildPlannerSync)
 			local specTitle = spec.title or "Default"
 			t_insert(treeList, (spec.treeVersion ~= latestTreeVersion and ("["..treeVersions[spec.treeVersion].display.."] ") or "")..specTitle)
 			local tree = treeList[#treeList]
+			local setTitle = self:GetLoadoutSetTitle(spec)
 			-- only exact match loadouts
-			if (oneItem or itemList[tree]) and (oneSkill or skillList[tree]) and (oneConfig or configList[tree]) then
+			if (oneItem or itemList[tree] or itemList[setTitle]) and (oneSkill or skillList[tree] or skillList[setTitle])
+				and (oneConfig or configList[tree] or configList[setTitle]) then
 				t_insert(filteredList, tree)
 				t_insert(self.loadoutsList, filteredSpecs[id])
 			end
@@ -740,8 +742,9 @@ function buildMode:SyncLoadouts(skipBuildPlannerSync)
 	if self.treeTab then
 		local spec = self.treeTab.specList[self.treeTab.activeSpec]
 		local treeName = spec and spec.title or "Default"
+		local loadoutName = spec and self:GetLoadoutName(spec) or treeName
 		for i, loadout in ipairs(filteredList) do
-			if loadout == treeName then
+			if loadout == loadoutName then
 				local linkMatch = string.match(treeName, "%{(%w+)%}") or treeName
 				if linkMatch then
 					local skillName = self.skillsTab.skillSets[self.skillsTab.activeSkillSetId].title or "Default"
@@ -792,7 +795,7 @@ function buildMode:CopyLoadout(copyLoadoutName, loadoutName)
 	local newConfigSet = self.configTab:CopyConfigSet(loadout.configSetId or 1, loadoutName)
 
 	self:SyncLoadouts()
-	local copyLoadout = self:GetLoadoutByName(loadoutName)
+	local copyLoadout = self:GetLoadoutByName(self:GetLoadoutName(newSpec))
 	self:SetActiveLoadout(copyLoadout)
 
 	self.modFlag = true
@@ -833,7 +836,7 @@ function buildMode:CustomLoadout(specId, itemSetId, skillSetId, configSetId, nam
 	end
 
 	self:SyncLoadouts()
-	local customLoadout = self:GetLoadoutByName(name)
+	local customLoadout = self:GetLoadoutByName(self:GetLoadoutName(newSpec))
 	self:SetActiveLoadout(customLoadout)
 
 	self.modFlag = true
@@ -894,7 +897,30 @@ function buildMode:RenameLoadout(oldName, newName)
 	self.modFlag = true
 end
 
+-- The name the loadouts dropdown lists a tree by: its title, with the version in front for a tree of an older one
+-- (a tagged loadout goes by its title alone).
+function buildMode:GetLoadoutName(spec)
+	local title = spec.title or "Default"
+	if spec.treeVersion == latestTreeVersion or title:find("%{[%w,]+%}") then
+		return title
+	end
+	return "["..treeVersions[spec.treeVersion].display.."] "..title
+end
+
+-- The title the sets of a tree's loadout have: the tree's, without a version. When several trees have it, the sets
+-- are those of the tree that is listed by it.
+function buildMode:GetLoadoutSetTitle(spec)
+	local title = spec.title or "Default"
+	for _, otherSpec in ipairs(self.treeTab.specList) do
+		if otherSpec ~= spec and (otherSpec.title or "Default") == title then
+			return self:GetLoadoutName(spec)
+		end
+	end
+	return title
+end
+
 function buildMode:GetLoadoutByName(loadoutName)
+	local setTitle = loadoutName
 	-- item, skill, and config sets have identical structure
 	-- return id as soon as it's found
 	local function findSetId(setOrderList, value, sets, setSpecialLinks)
@@ -908,7 +934,7 @@ function buildMode:GetLoadoutByName(loadoutName)
 				end
 			end
 		end
-		return nil
+		return value ~= setTitle and findSetId(setOrderList, setTitle, sets, setSpecialLinks) or nil
 	end
 
 	-- trees have a different structure with id/name pairs
@@ -932,6 +958,9 @@ function buildMode:GetLoadoutByName(loadoutName)
 	local oneConfig = self.configTab and #self.configTab.configSetOrderList == 1
 
 	local specId = findNamedSetId(self.treeTab:GetSpecList(), loadoutName, self.treeListSpecialLinks)
+	if specId then
+		setTitle = self:GetLoadoutSetTitle(self.treeTab.specList[specId])
+	end
 	local itemId = oneItem and self.itemsTab.itemSetOrderList[1] or findSetId(self.itemsTab.itemSetOrderList, loadoutName, self.itemsTab.itemSets,
 		self.itemListSpecialLinks)
 	local skillId = oneSkill and self.skillsTab.skillSetOrderList[1] or findSetId(self.skillsTab.skillSetOrderList, loadoutName, self.skillsTab.skillSets,
@@ -985,7 +1014,7 @@ function buildMode:ReorderLoadout(oldIndex, newIndex)
 		return
 	end
 
-	local activeTitle = self.treeTab.specList[self.treeTab.activeSpec].title or "Default"
+	local activeName = self:GetLoadoutName(self.treeTab.specList[self.treeTab.activeSpec])
 
 	-- if loadoutsList is the same size as specList, just reorder the specList
 	if #self.treeTab.specList - #self.loadoutsList == 0 then
@@ -993,7 +1022,7 @@ function buildMode:ReorderLoadout(oldIndex, newIndex)
 		t_insert(self.treeTab.specList, newIndex, movedSpec)
 
 		self.modFlag = true
-		self:SetActiveLoadout(self:GetLoadoutByName(activeTitle))
+		self:SetActiveLoadout(self:GetLoadoutByName(activeName))
 		return
 	end
 
@@ -1017,7 +1046,7 @@ function buildMode:ReorderLoadout(oldIndex, newIndex)
 	self.treeTab.specList = newSpecList
 
 	self.modFlag = true
-	self:SetActiveLoadout(self:GetLoadoutByName(activeTitle))
+	self:SetActiveLoadout(self:GetLoadoutByName(activeName))
 end
 
 function buildMode:EstimatePlayerProgress()

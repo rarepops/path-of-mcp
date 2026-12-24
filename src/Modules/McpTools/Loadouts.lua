@@ -187,7 +187,8 @@ end
 local LIST_DESCRIPTION = "Path of Building does not store loadouts: the dropdown lists each tree whose title an item set, a "
 	.. "skill set and a configuration set share (a kind with only one set goes with every tree), and each {tag} (letters and "
 	.. "digits in braces, commas between several) that a tree's and the sets' titles share, as 'title {tag}' (these are "
-	.. "'tagged'; the Manage dialog does not list them)."
+	.. "'tagged'; the Manage dialog does not list them). A tree of an older version is listed as '[0_5] title'; its sets' "
+	.. "titles have no version."
 
 -- Measured headless: the Grim Pillars build (one loadout), 0.5 KB. 62 loadouts titled with about 45 characters,
 -- and 20 trees and 60 sets in none: a 50-loadout page is 22.8 KB. With 100-byte titles (the most the name box
@@ -436,7 +437,7 @@ T.Tool {
 	input = {
 		action = { type = "string", enum = { "switch", "new", "copy", "custom", "rename", "delete", "sync" }, description = "What to do." },
 		loadout = { type = { "integer", "string" }, description = "The loadout to act on, by name or position (loadouts_get lists them)." },
-		name = { type = "string", description = "The name for a new, copied, custom or renamed loadout." },
+		name = { type = "string", description = "The name for a new, copied, custom or renamed loadout, without a version." },
 		tree = { type = { "integer", "string" }, description = "custom: the tree to copy, by index or title (tree_get lists them); a new empty tree without it." },
 		itemSet = { type = { "integer", "string" }, description = "custom: the item set to copy, by id or title (items_get lists them); a new empty one without it." },
 		skillSet = { type = { "integer", "string" }, description = "custom: the skill set to copy, by id or title (skills_get lists them); a new empty one without it." },

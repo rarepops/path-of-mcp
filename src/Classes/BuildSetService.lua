@@ -29,7 +29,7 @@ function BuildSetServiceClass:DeleteLoadout(index, list, spec)
 		self.buildMode.activeLoadout or 1
 	-- Linked loadouts appear in the dropdown but have no row in Manage Loadouts.
 	local nextLoadout = list[nextLoadoutIndex] or self.buildMode.spec
-	self.buildMode:DeleteLoadout(spec.title or "Default", nextLoadout.title or "Default")
+	self.buildMode:DeleteLoadout(self.buildMode:GetLoadoutName(spec), self.buildMode:GetLoadoutName(nextLoadout))
 end
 
 function BuildSetServiceClass:CustomLoadout(specId, itemSetId, skillSetId, configSetId, name)
@@ -44,6 +44,10 @@ function BuildSetServiceClass:SpecNameLookup()
 	local lookup = {}
 	for _, specTitle in ipairs(self.buildMode.treeTab:GetSpecList()) do
 		lookup[specTitle] = true
+	end
+	-- An older tree is listed with its version, but its sets have its title alone
+	for _, spec in ipairs(self.buildMode.treeTab.specList) do
+		lookup[spec.title or "Default"] = true
 	end
 	return lookup
 end

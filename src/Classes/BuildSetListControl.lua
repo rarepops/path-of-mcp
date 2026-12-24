@@ -19,14 +19,14 @@ function BuildSetListClass:BuildSetListControl(anchor, rect, buildMode)
 		end)
 	self.controls.rename = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.new, "RIGHT" }, { 5, 0, 60, 18 }, "Rename",
 		function()
-			self:RenameLoadout(self.selValue.title)
+			self:RenameLoadout(buildMode:GetLoadoutName(self.selValue), self.selValue.title)
 		end)
 	self.controls.rename.enabled = function()
 		return self.selValue ~= nil
 	end
 	self.controls.copy = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.rename, "RIGHT" }, { 5, 0, 60, 18 }, "Copy",
 		function()
-			self:CopyLoadout(self.selValue.title)
+			self:CopyLoadout(buildMode:GetLoadoutName(self.selValue), self.selValue.title)
 		end)
 	self.controls.copy.enabled = function()
 		return self.selValue ~= nil
@@ -49,30 +49,30 @@ function BuildSetListClass:BuildSetListControl(anchor, rect, buildMode)
 					configSetId = 0,
 				})
 			else
-				local loadoutNameToCopy = self.selValue.title or "Default"
-				local build = buildMode:GetLoadoutByName(loadoutNameToCopy)
+				local build = buildMode:GetLoadoutByName(buildMode:GetLoadoutName(self.selValue))
 				self:CustomLoadout(build)
 			end
 		end)
 	return self
 end
 
-function BuildSetListClass:RenameLoadout(loadoutName)
+-- loadoutName is the name the loadout is listed by, title the one of its tree and sets
+function BuildSetListClass:RenameLoadout(loadoutName, title)
 	self:BasicLoadoutPopup({
 		popupTitle = "Rename Loadout",
-		defaultName = loadoutName,
+		defaultName = title,
 		saveCallback = function(newName)
-			self.buildSetService:RenameLoadout(loadoutName or "Default", newName)
+			self.buildSetService:RenameLoadout(loadoutName, newName)
 		end,
 	})
 end
 
-function BuildSetListClass:CopyLoadout(loadoutName)
+function BuildSetListClass:CopyLoadout(loadoutName, title)
 	self:BasicLoadoutPopup({
 		popupTitle = "Copy Loadout",
-		defaultName = loadoutName,
+		defaultName = title,
 		saveCallback = function(newName)
-			self.buildSetService:CopyLoadout(loadoutName or "Default", newName)
+			self.buildSetService:CopyLoadout(loadoutName, newName)
 		end,
 	})
 end
@@ -190,7 +190,7 @@ end
 
 function BuildSetListClass:DeleteLoadout(index, spec)
 	if #self.list > 1 then
-		main:OpenConfirmPopup("Delete Loadout", "Are you sure you want to delete '" .. (spec.title or "Default") .. "'?",
+		main:OpenConfirmPopup("Delete Loadout", "Are you sure you want to delete '" .. self.buildMode:GetLoadoutName(spec) .. "'?",
 			"Delete", function()
 				self.buildSetService:DeleteLoadout(index, self.list, spec)
 				self.selIndex = nil
@@ -202,7 +202,7 @@ end
 
 function BuildSetListClass:OnSelKeyDown(index, spec, key)
 	if key == "F2" then
-		self:RenameLoadout(spec.title)
+		self:RenameLoadout(self.buildMode:GetLoadoutName(spec), spec.title)
 	end
 end
 

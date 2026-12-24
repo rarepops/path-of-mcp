@@ -432,6 +432,131 @@ describe("MCP loadouts tools", function()
 			assert.are.equals("Mapping", control:GetSelValue())
 		end)
 
+		-- The window lists an older tree with its version, as "[0_5] Leveling"; its sets have the title alone
+		describe("with a tree of an older version", function()
+			before_each(function()
+				build.treeTab.specList[1] = new("PassiveSpec"):PassiveSpec(build, "0_5")
+				build.treeTab:SetActiveSpec(1)
+				build:SyncLoadouts()
+				frame()
+			end)
+
+			-- The tree tab's Copy + Convert keeps the older tree, and gives the new one its title
+			local function copyAndConvert()
+				build.treeTab:ConvertToVersion(latestTreeVersion, false, false)
+				build:SyncLoadouts()
+				frame()
+				assert.are.same({ "[0_5] Default", "Default" }, treeTitles())
+			end
+
+			-- The Manage dialog's list with the older tree's row selected
+			local function manage()
+				local list = new("BuildSetListControl"):BuildSetListControl(nil, { 0, 50, 380, 200 }, build)
+				list.selIndex, list.selValue = 1, list.list[1]
+				return list
+			end
+
+			local function assertActiveTree(title)
+				assert.are.equals(title, treeTitles()[build.treeTab.activeSpec])
+				assert.is_true(build.treeTab.specList[build.treeTab.activeSpec] == build.spec, "the active tree is not the build's spec")
+			end
+
+			it("copies it, and lists both with their own sets", function()
+				local result = ok("loadouts_set", { action = "copy", loadout = "[0_5] Default", name = "Mapping" })
+				assert.are.same({ "[0_5] Default", "[0_5] Mapping" }, names(result))
+				assert.are.equals("[0_5] Mapping", result.active)
+				assert.are.equals(2, build.activeLoadout)
+				assert.are.equals("Default", byName(result)["[0_5] Default"].itemSet.title)
+				assert.are.equals("Mapping", byName(result)["[0_5] Mapping"].itemSet.title)
+				assert.is_nil(result.note)
+				result = ok("loadouts_set", { action = "switch", loadout = "[0_5] Default" })
+				assert.are.equals("[0_5] Default", result.active)
+				assert.are.equals("Default", result.activeSets.skillSet.title)
+			end)
+
+			it("renames and deletes it with its sets", function()
+				ok("loadouts_set", { action = "copy", name = "Mapping" })
+				local result = ok("loadouts_set", { action = "rename", name = "Bossing" })
+				assert.are.same({ "[0_5] Default", "[0_5] Bossing" }, names(result))
+				assert.are.same({ "Default", "Bossing" }, titles(build.itemsTab.itemSetOrderList, build.itemsTab.itemSets))
+				result = ok("loadouts_set", { action = "delete", loadout = "[0_5] Bossing" })
+				assert.are.same({ "[0_5] Default" }, names(result))
+				assert.are.same({ "Default" }, titles(build.skillsTab.skillSetOrderList, build.skillsTab.skillSets))
+				assertActiveTree("[0_5] Default")
+			end)
+
+			it("makes a custom loadout from it", function()
+				manage().controls.custom.onClick()
+				assert.are.equals("[0_5] Default", main.popups[1].controls.treeDropDown:GetSelValue())
+				main:ClosePopup()
+				local result = ok("loadouts_set", { action = "custom", name = "Mixed", tree = 1 })
+				assert.are.equals("[0_5] Mixed", result.active)
+			end)
+
+			it("changes it, not the newer tree with its title", function()
+				copyAndConvert()
+				ok("loadouts_set", { action = "rename", loadout = "[0_5] Default", name = "Old" })
+				assert.are.same({ "[0_5] Old", "Default" }, treeTitles())
+				local result = ok("loadouts_set", { action = "copy", loadout = "[0_5] Old", name = "Older" })
+				assert.are.same({ "[0_5] Old", "Default", "[0_5] Older" }, treeTitles())
+				assert.are.equals("[0_5] Older", result.active)
+			end)
+
+			it("deletes it, not the newer tree with its title", function()
+				copyAndConvert()
+				local result = ok("loadouts_set", { action = "delete", loadout = "[0_5] Default" })
+				assert.are.same({ "Default" }, names(result))
+				assertActiveTree("Default")
+			end)
+
+			it("shows its title in the Manage dialog's name boxes, and which tree in its question", function()
+				copyAndConvert()
+				local list = manage()
+				for _, button in ipairs({ "rename", "copy" }) do
+					list.controls[button].onClick()
+					assert.are.equals("Default", main.popups[1].controls.edit.buf)
+					main:ClosePopup()
+				end
+				list.controls.delete.onClick()
+				assert.are.equals("Are you sure you want to delete '[0_5] Default'?", main.popups[1].controls[1].label)
+				main:ClosePopup()
+				list:OnSelKeyDown(1, list.selValue, "F2")
+				main.popups[1].controls.edit:SetText("Old", true)
+				main.popups[1].controls.save.onClick()
+				assert.are.same({ "[0_5] Old", "Default" }, treeTitles())
+			end)
+
+			it("is listed by its title alone when tagged, and selected by it", function()
+				addTagged()
+				ok("loadouts_set", { action = "switch", loadout = "Bossing {b}" })
+				build:SyncLoadouts()
+				assert.are.equals("Bossing {b}", build.controls.buildLoadouts:GetSelValue())
+				assert.are.equals("Bossing {b}", ok("loadouts_get").active)
+			end)
+
+			it("leaves its sets to a newer tree with its title", function()
+				ok("loadouts_set", { action = "copy", name = "Mapping" })
+				ok("loadouts_set", { action = "switch", loadout = "[0_5] Default" })
+				build.treeTab:ConvertToVersion(latestTreeVersion, false, false)
+				local result = ok("loadouts_set", { action = "sync" })
+				assert.are.same({ "[0_5] Default", "Default", "[0_5] Mapping" }, treeTitles())
+				assert.are.same({ "Default", "[0_5] Mapping" }, names(result))
+				assert.are.equals("Default", result.active)
+			end)
+
+			it("stays the active tree when the Manage dialog's rows are moved", function()
+				copyAndConvert()
+				ok("loadouts_set", { action = "switch", loadout = "[0_5] Default" })
+				new("BuildSetService"):BuildSetService(build):ReorderLoadout(1, 2)
+				assert.are.same({ "Default", "[0_5] Default" }, treeTitles())
+				assertActiveTree("[0_5] Default")
+			end)
+
+			it("refuses its title for another loadout", function()
+				assert.is_truthy(fails("loadouts_set", { action = "new", name = "Default" }):find("already called 'Default'", 1, true))
+			end)
+		end)
+
 		it("syncs the list with titles changed without it", function()
 			build:NewLoadout("Mapping")
 			build.treeTab.specList[2].title = "Bossing"
