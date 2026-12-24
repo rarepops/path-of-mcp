@@ -1336,8 +1336,7 @@ Remove: anoints are completely ignored, and removed from items.]]
 	local slotName = slot and slot.slotName or ""
 	local existingItem = slot and self.itemsTab.items[slot.selItemId]
 	local category = slot and tradeHelpers.getTradeCategory(slotName, existingItem)
-	if slotName == "Helmet" or slotName == "Body Armour" or slotName == "Gloves" or slotName == "Boots"
-		or category == "armour.shield" or category == "armour.focus" then
+	if category and category:find("^armour%.") and category ~= "armour.quiver" then
 		controls.minWard = new("EditControl"):EditControl({ "TOPLEFT", lastItemAnchor, "BOTTOMLEFT" }, { 0, 5, 100, 18 }, nil, nil, "%D")
 		controls.minWard.buf = self.lastMinWard and tostring(self.lastMinWard) or ""
 		controls.minWard.tooltipText = "Minimum Runic Ward on the item, including local modifiers and maximum quality."

@@ -246,7 +246,7 @@ describe("MCP trade tools", function()
 			loadGrimPillars()
 			local result = ok("trade_query", {
 				slot = "Helmet", league = "Standard", listingType = "any",
-				maxPrice = 5, maxPriceCurrency = "divine", maxLevel = 60, sockets = 2, includeMirrored = false,
+				maxPrice = 5, maxPriceCurrency = "divine", maxLevel = 60, minWard = 30, sockets = 2, includeMirrored = false,
 				required = { { stat = "+# to maximum Life", min = 50 } },
 				blocked = { { stat = "explicit.stat_3299347043" } },
 			})
@@ -254,7 +254,7 @@ describe("MCP trade tools", function()
 			assert.are.equals("any", query.status.option)
 			assert.are.same({ option = "divine", max = 5 }, query.filters.trade_filters.filters.price)
 			assert.are.same({ max = 60 }, query.filters.req_filters.filters.lvl)
-			assert.are.same({ min = 2 }, query.filters.equipment_filters.filters.rune_sockets)
+			assert.are.same({ ward = { min = 30 }, rune_sockets = { min = 2 } }, query.filters.equipment_filters.filters)
 			assert.is_false(query.filters.misc_filters.filters.mirrored)
 			assert.are.same({ { id = "explicit.stat_3299347043", value = { min = 50 } } }, query.stats[2].filters)
 			assert.are.equals("explicit.stat_3299347043", query.stats[3].filters[1].id)
@@ -262,21 +262,23 @@ describe("MCP trade tools", function()
 
 		it("defaults to the Trader's last Query Options, and leaves them as they were", function()
 			loadGrimPillars()
-			local remembered = { lastMaxPrice = 7, lastMaxPriceTypeIndex = 4, lastIncludeMirrored = false, lastMaxLevel = 50, lastAugmentBehaviourIdx = 2 }
+			local remembered = { lastMaxPrice = 7, lastMaxPriceTypeIndex = 4, lastIncludeMirrored = false, lastMaxLevel = 50, lastMinWard = 25, lastAugmentBehaviourIdx = 2 }
 			build.itemsTab.tradeQuery.tradeQueryGenerator = remembered
 			local before = copyTable(remembered)
 			local result = ok("trade_query", { slot = "Helmet", league = "Standard" })
 			local query = result.query.query
 			assert.are.same({ option = "divine", max = 7 }, query.filters.trade_filters.filters.price)
 			assert.are.same({ max = 50 }, query.filters.req_filters.filters.lvl)
+			assert.are.same({ min = 25 }, query.filters.equipment_filters.filters.ward)
 			assert.is_false(query.filters.misc_filters.filters.mirrored)
 			assert.are.equals("Keep", result.options.runeBehaviour)
 			assert.are.equals(7, result.options.maxPrice)
 			assert.are.same(before, remembered)
 			-- what is given wins, and 0 clears a limit
-			result = ok("trade_query", { slot = "Helmet", league = "Standard", maxPrice = 0, maxLevel = 0, includeMirrored = true })
+			result = ok("trade_query", { slot = "Helmet", league = "Standard", maxPrice = 0, maxLevel = 0, minWard = 0, includeMirrored = true })
 			assert.is_nil(result.query.query.filters.trade_filters)
 			assert.is_nil(result.query.query.filters.req_filters)
+			assert.is_nil(result.query.query.filters.equipment_filters)
 			assert.is_nil(result.query.query.filters.misc_filters)
 			assert.are.same(before, remembered)
 		end)
@@ -287,6 +289,10 @@ describe("MCP trade tools", function()
 			for _, case in ipairs({
 				{ "Ring 1", { runeBehaviour = "Keep", sockets = 1 }, "'runeBehaviour' only for weapons, helmets, body armours, gloves and boots; leave it out for Ring 1." },
 				{ "Weapon 1 Jewel Socket 1", { runeBehaviour = "Keep" }, "'runeBehaviour' only" },
+				{ "Ring 1", { minWard = 0, sockets = 0 }, "'minWard' only for helmets, body armours, gloves, boots, and a shield or focus in the slot; leave it out for Ring 1." },
+				{ "Weapon 1", { minWard = 10 }, "'minWard' only" },
+				{ "Weapon 1 Jewel Socket 1", { minWard = 10 }, "'minWard' only" },
+				{ "Heart of the Well", { minWard = 10 }, "'minWard' only" },
 				{ "Ring 1", { sockets = 0, jewelType = "Base" }, "'sockets' only for weapons and armour" },
 				{ "Socket #1", { sockets = 1 }, "'sockets' only for weapons and armour" },
 				{ "Ring 1", { jewelType = "Base", jewelSocket = "Socket #1" }, "'jewelType' only for jewel sockets" },
@@ -318,11 +324,36 @@ describe("MCP trade tools", function()
 				return expected
 			end
 			assert.are.same(shared, options("Ring 1"))
-			assert.are.same(with({ runeBehaviour = "Copy Current", sockets = 0 }), options("Helmet"))
+			assert.are.same(with({ runeBehaviour = "Copy Current", minWard = 0, sockets = 0 }), options("Helmet"))
 			assert.are.same(with({ jewelType = "Base" }), options("Socket #1"))
 			assert.are.same(shared, options("Heart of the Well"))
 			equipJewelledSword()
 			assert.are.same(with({ jewelType = "Base" }), options("Weapon 1 Jewel Socket 1"))
+		end)
+
+		it("offers the minimum Runic Ward for every kind of shield and foci, as the dialog does", function()
+			loadGrimPillars()
+			local slot = build.itemsTab.slots["Weapon 2"]
+			local trader = new("TradeQueryGenerator"):TradeQueryGenerator({ itemsTab = build.itemsTab })
+			for _, case in ipairs({
+				{ "Hardwood Targe", true }, { "Splintered Tower Shield", true }, { "Blazon Crest Shield", true }, { "Leather Buckler", true },
+				{ "Twig Focus", true }, { "Broadhead Quiver", false },
+			}) do
+				local base, offered = unpack(case)
+				local item = new("Item"):Item("Rarity: RARE\nGrim Ward\n" .. base .. "\nItem Level: 50\n+40 to maximum Life")
+				build.itemsTab:AddItem(item, true)
+				slot.selItemId = item.id
+				trader:RequestQuery(slot, { slotTbl = { slotName = "Weapon 2" }, controls = { } }, { { stat = "Life", label = "Life", weightMult = 1 } }, function() end)
+				assert.are.equals(offered, main.popups[1].controls.minWard ~= nil, base .. ", the dialog")
+				main:ClosePopup()
+				-- v0.28.0's modifier data has none but runes for shields, so their search ends without a result
+				local result, message = call("trade_query", { slot = "Weapon 2", league = "Standard", minWard = 10 })
+				local refused = message ~= nil and message:find("'minWard' only", 1, true) ~= nil
+				assert.are.equals(offered, not refused, base .. ", the tool: " .. tostring(message))
+				if base == "Twig Focus" then
+					assert.are.same({ min = 10 }, result.query.query.filters.equipment_filters.filters.ward)
+				end
+			end
 		end)
 
 		it("gives the generator the choices as the dialog's Execute button does", function()
@@ -755,6 +786,22 @@ describe("MCP trade tools", function()
 			assert.is_truthy(message:find("trade2/search/poe2", 1, true))
 			message = fails("trade_search", { slot = "Ring 1", link = "https://www.pathofexile.com/trade2/search/poe2/Standard/x", query = { type = "Gold Ring" } })
 			assert.is_truthy(message:find("not both", 1, true))
+			assert.are.equals(0, #downloads)
+		end)
+
+		it("refuses every Query Options choice with a ready query, which searches as it is", function()
+			loadGrimPillars()
+			logIn()
+			local refused = 0
+			for name, schema in pairs(registry.tools.find("trade_query").inputSchema.properties) do
+				if name ~= "slot" and name ~= "league" and name ~= "weights" and name ~= "jewelSocket" then
+					local value = schema.enum and schema.enum[1] or ({ boolean = true, integer = 1, array = { { stat = "x" } } })[schema.type]
+					local message = fails("trade_search", { slot = "Helmet", query = { type = "Gold Ring" }, [name] = value })
+					assert.is_truthy(message:find("'" .. name .. "' is a Query Options choice", 1, true), message)
+					refused = refused + 1
+				end
+			end
+			assert.is_true(refused > 0)
 			assert.are.equals(0, #downloads)
 		end)
 

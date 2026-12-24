@@ -477,7 +477,9 @@ own choices, results and the build's saved trade weights are left as they are.
 
 - `trade_query` runs Path of Building's own weight generator, which calculates the build once per modifier that can appear
   on the item, a little every frame (a few seconds; 2 to 3 seconds for Megalomaniac on real builds). If the build changes
-  meanwhile, it stops and says to run it again. A slot the Trader cannot weight (flasks, charms) is refused with its reason.
+  meanwhile, it stops and says to run it again. A slot the Trader cannot weight (flasks, charms) is refused with its reason,
+  and so is a choice the dialog does not offer for the slot (`minWard`, the minimum Runic Ward, is for armour, shields and
+  foci).
 - `trade_search` measures each listing on the build with the Trader's own code, on a stand-in for it, a few per frame. Its
   listings come 20 at a time (`offset` pages through the same search for 15 minutes without asking the site again); one
   call fetches at most 5 pages of 10. Prices are converted with the Currency Exchange rates the Trader uses, which have

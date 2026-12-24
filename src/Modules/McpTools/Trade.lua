@@ -321,12 +321,13 @@ local RUNE_BEHAVIOUR_SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", 
 local NO_SOCKET_SLOTS = { "Jewel", "Flask", "Belt", "Ring", "Amulet", "Charm" }
 
 -- Which of the Query Options that only some rows have the dialog shows for this one, by argument; stats stands for required
--- and blocked.
-local function offeredOptions(row, slotName)
+-- and blocked. category is the trade site's for the slot and its item.
+local function offeredOptions(row, slotName, category)
 	local forSlot = not row.unique
 	local forJewel = forSlot and namedAny(slotName, { "Jewel" })
 	return {
 		runeBehaviour = forSlot and not forJewel and namedAny(slotName, RUNE_BEHAVIOUR_SLOTS),
+		minWard = forSlot and category:find("^armour%.") and category ~= "armour.quiver",
 		sockets = forSlot and not namedAny(slotName, NO_SOCKET_SLOTS),
 		jewelType = forJewel,
 		jewelSocket = not forSlot,
@@ -338,6 +339,7 @@ end
 local function checkOffered(row, offers, args)
 	for _, option in ipairs({
 		{ args.runeBehaviour, offers.runeBehaviour, "runeBehaviour", "for weapons, helmets, body armours, gloves and boots" },
+		{ args.minWard, offers.minWard, "minWard", "for helmets, body armours, gloves, boots, and a shield or focus in the slot" },
 		{ args.sockets, offers.sockets, "sockets", "for weapons and armour" },
 		{ args.jewelType, offers.jewelType, "jewelType", "for jewel sockets" },
 		{ args.jewelSocket, offers.jewelSocket, "jewelSocket", "for Megalomaniac, Heart of the Well, Against the Darkness and Pale Sovereign's Demand" },
@@ -372,6 +374,7 @@ local function chosenOptions(row, offers, args, remembered)
 		maxPrice = given("maxPrice", remembered.lastMaxPrice, 0),
 		maxPriceCurrency = given("maxPriceCurrency", CURRENCIES[remembered.lastMaxPriceTypeIndex], "exalted_equivalent"),
 		maxLevel = given("maxLevel", remembered.lastMaxLevel, 0),
+		minWard = offers.minWard and given("minWard", remembered.lastMinWard, 0) or nil,
 		sockets = offers.sockets and given("sockets", remembered.lastSockets, 0) or nil,
 	}
 end
@@ -381,7 +384,8 @@ end
 -- defaults. Returns the generator's options and the choices made, for the result.
 local function queryOptions(build, row, slot, args, weights, gen)
 	local slotName = slot and slot.slotName or ""
-	local offers = offeredOptions(row, slotName)
+	local category, itemCategory = tradeHelpers.getTradeCategory(slotName, slot and build.itemsTab.items[slot.selItemId])
+	local offers = offeredOptions(row, slotName, category or "")
 	checkOffered(row, offers, args)
 	local chosen = chosenOptions(row, offers, args, build.itemsTab.tradeQuery.tradeQueryGenerator or { })
 	local options = {
@@ -390,6 +394,7 @@ local function queryOptions(build, row, slot, args, weights, gen)
 		includeRunes = chosen.runeBehaviour == "Keep" or nil,
 		jewelType = chosen.jewelType,
 		maxLevel = chosen.maxLevel,
+		minWard = chosen.minWard,
 		sockets = chosen.sockets,
 		statWeights = weights,
 	}
@@ -401,7 +406,6 @@ local function queryOptions(build, row, slot, args, weights, gen)
 		options.special = { itemName = row.name }
 	end
 	if not row.unique and (args.required or args.blocked) then
-		local _, itemCategory = tradeHelpers.getTradeCategory(slotName, build.itemsTab.items[slot.selItemId])
 		if options.jewelType and itemCategory then
 			itemCategory = options.jewelType .. itemCategory
 		end
@@ -431,6 +435,7 @@ local queryInput = {
 	maxPrice = { type = "integer", minimum = 0, description = "Maximum price; 0 for none (default: the Trader's last choice, else none)." },
 	maxPriceCurrency = { type = "string", enum = CURRENCIES, description = "Currency of maxPrice (default: the Trader's last choice, else exalted_equivalent: the trade site's own conversion; any other only finds listings in that currency)." },
 	maxLevel = { type = "integer", minimum = 0, maximum = 100, description = "Maximum level requirement; 0 for none (default: the Trader's last choice, else none)." },
+	minWard = { type = "integer", minimum = 0, description = "Helmet, body armour, gloves, boots, and a shield or focus in the slot: minimum Runic Ward; 0 for none (default: the Trader's last choice, else none)." },
 	sockets = { type = "integer", minimum = 0, maximum = 6, description = "Weapons and armour: number of empty rune sockets; 0 for any (default: the Trader's last choice, else any)." },
 	required = {
 		type = "array", maxItems = 5, description = "Slots: the dialog's Required Stats, by trade stat id or exact text ('+# to maximum Life'), each with an optional minimum.",
@@ -991,7 +996,7 @@ searchInput.limit = T.PageArgs(LISTINGS_PAGE, 10 * MAX_PAGES).limit
 searchInput.offset = { type = "integer", minimum = 0, description = "How many listings to skip, for the next page (next_offset from the previous result). The same search asked again within 15 minutes, with only limit and offset changed, pages through its listings without asking the trade site again." }
 
 -- The Query Options choices, which a link or a ready query does not take.
-local GENERATED_ONLY = { "listingType", "includeCorrupted", "includeMirrored", "runeBehaviour", "anointBehaviour", "jewelType", "maxPrice", "maxPriceCurrency", "maxLevel", "sockets", "required", "blocked" }
+local GENERATED_ONLY = { "listingType", "includeCorrupted", "includeMirrored", "runeBehaviour", "anointBehaviour", "jewelType", "maxPrice", "maxPriceCurrency", "maxLevel", "minWard", "sockets", "required", "blocked" }
 
 -- What a call searches for: its kind ("link", "query" or "generated"), the row and slot it is for, the weights that measure
 -- its listings, its league (or leagueErr), sortBy, pages and notes. A link adds link and queryId. A generated search is
