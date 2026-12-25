@@ -1,0 +1,53 @@
+name: Problem with Path of MCP 2
+description: Something goes wrong when an AI client such as Claude reads or changes your build.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Path of MCP 2 is a separate project, so please report its problems here and not to the Path of Building Community.
+
+        **Please remove your server's token from anything you paste.** It is the long text after `Bearer` in the client configuration.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you asked for, what happened, and what you expected instead. If you saw an error message, copy it here.
+      placeholder: E.g. I asked Claude to put a ring into my build. It said [...], but the Items tab still shows [...].
+    validations:
+      required: true
+  - type: dropdown
+    id: by_hand
+    attributes:
+      label: Does it also happen when you do the same by hand in the window?
+      description: This shows whether the MCP server or Path of Building itself is at fault.
+      options:
+        - No, only through the AI client
+        - Yes, by hand too
+        - I haven't tried
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version do you use?
+      description: The number at the bottom left of the window, and the day you last downloaded or updated your copy.
+      placeholder: E.g. 0.28.1, updated on 25 December
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Which AI client do you use?
+      placeholder: E.g. the Claude desktop app, Claude Code
+    validations:
+      required: true
+  - type: textarea
+    id: build_code
+    attributes:
+      label: Your build
+      description: Only if the problem depends on your build. Everyone can see what you post here.
+      placeholder: This can be either a code copied from the "Import/Export Build" tab or a link to a PoB build.
+      render: shell
+    validations:
+      required: false
