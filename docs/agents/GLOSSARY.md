@@ -1,6 +1,6 @@
-# Path of Building PoE2 (MCP)
+# Path of MCP 2
 
-Path of Building for Path of Exile 2, plus a local MCP server that lets MCP clients on the same computer read and change the build open in the window. Everything except the MCP server belongs to upstream; the game itself is the authority on how mechanics work.
+A fork of Path of Building for Path of Exile 2, plus a local MCP server that lets MCP clients on the same computer read and change the build open in the window. Everything except the MCP server belongs to upstream; the game itself is the authority on how mechanics work.
 
 ## Builds
 
@@ -168,8 +168,11 @@ The three ways to run Path of Building: installed by the installer, unpacked fro
 The official Path of Building PoE2 repository, maintained by the Path of Building Community.
 _Avoid_: origin (in this repository that name points at the fork)
 
-**Fork**:
-This repository: upstream plus the MCP server.
+**Path of MCP 2**, **Fork**:
+This repository: upstream plus the MCP server, based on Filipe Cavalcante's version.
+
+**Filipe's version**:
+`filipecavalc/PathOfBuilding-PoE2-mcp`, where the MCP server was made. It has its own releases.
 
 **Official release**:
 A version of Path of Building published by upstream.

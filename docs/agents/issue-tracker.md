@@ -12,7 +12,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-**Always pass `--repo filipecavalc/PathOfBuilding-PoE2-mcp`** to every `gh issue`, `gh label` and `gh pr` command (and use `repos/filipecavalc/PathOfBuilding-PoE2-mcp/...` in `gh api` paths). This clone is a fork with an `upstream` remote, and `gh`'s default repo here resolves to `PathOfBuildingCommunity/PathOfBuilding-PoE2`; never create, comment on, label or close issues upstream.
+**Always pass `--repo rarepops/path-of-mcp-2`** to every `gh issue`, `gh label` and `gh pr` command (and use `repos/rarepops/path-of-mcp-2/...` in `gh api` paths). This clone is a fork with an `upstream` remote, and `gh`'s default repo here resolves to `PathOfBuildingCommunity/PathOfBuilding-PoE2`; never create, comment on, label or close issues upstream, nor in `filipecavalc/PathOfBuilding-PoE2-mcp`.
 
 ## Pull requests as a triage surface
 

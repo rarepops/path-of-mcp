@@ -1,9 +1,10 @@
-# Path of Building 2 Community
-## Welcome to Path of Building 2, an offline build planner for Path of Exile 2!
+# Path of MCP 2
 
-> **Path of MCP** is Path of Building 2 with a local MCP server, so that an AI client such as Claude can read and change the build you have open. To install it, see [Installing this version](docs/mcp.md#installing-this-version).
->
-> **Credits:** the MCP server is the work of [Filipe Cavalcante](https://github.com/filipecavalc), who develops and releases it at [PathOfBuilding-PoE2-mcp](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp). Path of Building itself is the work of the [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) and its [contributors](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/graphs/contributors). This fork is Filipe's version with a few changes on top, which are offered back there as pull requests.
+Path of MCP 2 is a fork of [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), the offline build planner for Path of Exile 2. It adds a local MCP server, so that an AI client such as Claude can read and change the build you have open, using Path of Building's own calculations. To start, see [Running Path of MCP 2](docs/mcp.md#running-path-of-mcp-2).
+
+**Credits:** Path of Building is the work of the [Path of Building Community](https://github.com/PathOfBuildingCommunity) and its [contributors](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/graphs/contributors). The MCP server is the work of [Filipe Cavalcante](https://github.com/filipecavalc), whose [PathOfBuilding-PoE2-mcp](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp) Path of MCP 2 is based on. Both are under the [MIT licence](#licence), and so is this fork.
+
+Path of MCP 2 is a separate project. It is not made, supported or endorsed by the Path of Building Community or Grinding Gear Games, so please report its problems [here](https://github.com/rarepops/path-of-mcp-2/issues) and not to them.
 
 <p float="middle">
   <img alt="Tree tab" src="https://github.com/user-attachments/assets/225bf25f-1ac4-4639-b280-565a24d2a2fc" width="48%" />
@@ -11,7 +12,7 @@
 </p>
 
 ## Download
-Head over to the [Releases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases) page to download the install wizard or portable zip.
+Path of MCP 2 has no installer yet: [run it from this repository](docs/mcp.md#running-path-of-mcp-2). The official Path of Building, without the MCP server, is on its [Releases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases) page.
 
 ## Features
 * Comprehensive offence + defence calculations:
@@ -58,7 +59,7 @@ Head over to the [Releases](https://github.com/PathOfBuildingCommunity/PathOfBui
 You can find the full version history [here](CHANGELOG.md).
 
 ## Contribute
-You can find instructions on how to contribute code and bug reports [here](CONTRIBUTING.md).
+Bug reports and ideas for Path of MCP 2 go to [its issues](https://github.com/rarepops/path-of-mcp-2/issues). To contribute to Path of Building itself, see [its instructions](CONTRIBUTING.md).
 
 ## Licence
 [MIT](https://opensource.org/licenses/MIT)

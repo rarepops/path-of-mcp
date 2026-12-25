@@ -1,6 +1,7 @@
 # Local MCP server
 
-This fork of Path of Building (PoE2) can run a small [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server,
+Path of MCP 2 is a fork of [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). It
+can run a small [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server,
 so MCP clients on the same computer can read and change the build open in the window: its stats, its notes, opening,
 saving, sharing and managing builds, exporting them to the in-game build planner, the level, class and ascendancy,
 loadouts, the Configuration, Skills (with the spectre and beast libraries), Items (with crafting) and Tree tabs, the Party
@@ -11,27 +12,25 @@ window as if it had been made by hand.
 
 The server is **off by default**.
 
-## Installing this version
+## Running Path of MCP 2
 
-1. Download `PathOfBuilding-PoE2-MCP-Setup.exe` from this fork's
-   [latest release](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/releases/latest) and run it. It installs
-   for your Windows user only, with no administrator rights needed.
-2. Start **Path of Building PoE2 (MCP)** from the Start menu or the desktop.
+Path of MCP 2 has no installer yet. It runs straight from its repository, on Windows, with nothing to build:
+
+1. Get a copy: `git clone --depth 1 https://github.com/rarepops/path-of-mcp-2`, or **Code** → **Download ZIP** on
+   [GitHub](https://github.com/rarepops/path-of-mcp-2), extracted to a new, empty folder.
+2. Start `runtime\Path{space}of{space}Building-PoE2.exe` in it (the braces are part of the name).
 3. Turn the server on as described below.
 
-It installs next to the official Path of Building (PoE2), if you have it, and does not change it: its own folder
-(`%APPDATA%\Path of Building PoE2 (MCP)`), its own shortcuts and its own entry in *Installed apps*, where you can
-uninstall it. Both show the same builds (`Documents\Path of Building (PoE2)\Builds`). This one keeps its settings,
-the server's included, in `Settings-MCP.xml` beside the official `Settings.xml`, because the official app rewrites
-`Settings.xml` without them. On its first start it copies the official settings, so it starts with your options and
-Path of Exile login. Uninstalling it leaves your builds and settings.
+It does not touch a Path of Building you have installed: its builds and settings stay in the copy's own `src` folder
+(`src\Builds` and `src\Settings.xml`). It runs in Dev Mode, which **saves the open build to its file when the build is
+closed or replaced**, so use copies of your builds there, never your real builds folder. It does not update itself: run
+`git pull` in the copy, or download it again.
 
-**Without installing.** Download `PathOfBuilding-PoE2-MCP-Portable.zip` instead, extract it to a new, empty folder
-(not over another Path of Building) and run `Path of Building-PoE2.exe`. That folder is self-contained: its builds
-and settings stay in it. To use your usual builds folder, set it in **Options** → *Build save path*.
-
-Both update themselves from this fork, the same way the official one does: Path of Building checks on start and shows *Update Ready* at the bottom left. New
-official versions reach it once they are merged into this fork and released.
+**With an installer.** [Filipe Cavalcante's version](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp), which
+Path of MCP 2 is based on, has an installer, a portable zip and automatic updates on its
+[releases page](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/releases/latest). It is a program of its own,
+without the changes made here. Where this page says *installed version*, it means that one: it keeps its settings in
+`Settings-MCP.xml` beside the official `Settings.xml`.
 
 ## Turning it on
 
@@ -45,16 +44,17 @@ official versions reach it once they are merged into this fork and released.
 
 The Claude desktop app runs a local server through an extension, so there is nothing to copy or type:
 
-1. Download `PathOfBuilding-PoE2-MCP.mcpb` from this fork's
-   [latest release](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/releases/latest).
+1. Download `PathOfBuilding-PoE2-MCP.mcpb` from the
+   [latest release](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/releases/latest) of Filipe Cavalcante's version,
+   whose extension works with this one.
 2. In the Claude desktop app, open **Settings** → **Desktop app**, and click **Manage** next to **Extensions**.
-3. Drag the file onto that page, then click **Install**. Leave its settings empty.
+3. Drag the file onto that page, then click **Install**. In its settings (**Configure**), choose the settings file of
+   your copy, `src\Settings.xml`. With the installed version, leave them empty.
 
-The extension finds the server's port and token in the installed version's settings file by itself, and reads them again
-for every message: a new token, another port, or Path of Building started after Claude needs nothing more. For a portable
-copy, choose its `Settings.xml` in the extension's settings (**Configure**). Path of Building must be open with the server
-on when you use it; otherwise Claude is told how to turn it on. The web version (claude.ai) cannot reach a server on your
-computer, so use the desktop app.
+The extension reads the server's port and token from that file again for every message: a new token, another port, or
+Path of Building started after Claude needs nothing more. Path of Building must be open with the server on when you use
+it; otherwise Claude is told how to turn it on. The web version (claude.ai) cannot reach a server on your computer, so
+use the desktop app.
 
 ### Other clients
 
@@ -528,12 +528,6 @@ untranslated.
 Prompts change nothing by themselves: each is one user message; the client then calls the tools, under the same rules as
 any other call.
 
-## Running from the repository
-
-Path of Building runs in Dev Mode when started from a copy of this repository (`runtime/Path{space}of{space}Building-PoE2.exe`).
-Dev Mode **saves the open build to its file when the build is closed or replaced**. When trying the server this way, use
-copies of your builds in the repository's own builds folder (`src/Builds`), never your real builds folder.
-
 ## Troubleshooting
 
 - **The status shows an error about the port:** another program uses it. Choose another port and update the client.
@@ -589,7 +583,10 @@ headless: `docker-compose up`, or `busted --lua=luajit -p TestMcp`. Headless, `D
 stubs and nothing downloads, so the specs stand in for them (on `_G`: busted gives each spec file its own environment); the
 Trade specs stand in for the trade site with its real answers, recorded in `spec/System/fixtures`.
 
-**Releasing.** Run the *MCP release* workflow in the fork's Actions tab from `feature/mcp-server`, with the version of the
+**Releasing.** Path of MCP 2 has published no release yet. The *MCP release* workflow comes from Filipe Cavalcante's version
+and still has its branch (`feature/mcp-server`, the only one it runs from) and its names for the program, folder and
+downloads; give it this fork's first, or the two would install over each other.
+Run it in the fork's Actions tab, with the version of the
 official release it contains followed by `-mcp.N` (`0.23.1-mcp.1`, `0.23.1-mcp.2`, then `0.24.0-mcp.1` once 0.24.0 is
 merged in). It runs the specs (`.github/mcp_specs.sh`: a spec file that also fails in the official release it is based on,
 with no more failures there, only warns, since official releases sometimes ship with failing specs), and with
@@ -602,6 +599,7 @@ fork's `master` and `beta` branches (and `mcp-release`, for installs of 0.23.1-m
 read `manifest.xml` and download changed files from `master`: every Save in **Options** sets the install's branch to
 `master`, or `beta` with *Opt-in to weekly beta test builds* ticked, so both must hold our release. Only the workflow
 moves them: never use *Sync fork* on them, or installs update to the official version and lose the server.
-`manifest.xml` on `feature/mcp-server` stays as upstream has it. To bring in a new official version, merge its tag
-(`upstream/master`) into `feature/mcp-server` through a pull request, then release.
+`manifest.xml` on `path-of-mcp` stays as upstream has it. To bring in a new official version, merge it (its tag, or
+`upstream/master`) into `path-of-mcp`; Filipe Cavalcante's changes come in the same way, from `feature/mcp-server` in
+their repository. Merge, never rebase.
 Lua changes need Path of Building restarted, and the client reconnected, to take effect.

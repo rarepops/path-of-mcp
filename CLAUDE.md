@@ -1,6 +1,6 @@
-# Path of Building PoE2 (MCP)
+# Path of MCP 2
 
-This fork is upstream Path of Building PoE2 plus a local MCP server. Use the terms in `GLOSSARY-MAP.md`'s two glossaries when you name things in code, tests, issues and pull requests.
+Path of MCP 2 is a fork of Path of Building PoE2 (upstream) with a local MCP server, based on Filipe Cavalcante's `filipecavalc/PathOfBuilding-PoE2-mcp`. It is a project of its own: work goes to the branch `path-of-mcp` of `rarepops/path-of-mcp-2`, and to neither of those repositories unless the maintainer asks for it. Use the terms in `GLOSSARY-MAP.md`'s two glossaries when you name things in code, tests, issues and pull requests.
 
 ## Evidence
 
@@ -34,7 +34,7 @@ Pushing, opening pull requests or issues, and commenting all publish in the main
 
 ### Issue tracker
 
-Issues live in GitHub Issues on the fork `filipecavalc/PathOfBuilding-PoE2-mcp` (always pass `--repo`; `gh` defaults to upstream here). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `rarepops/path-of-mcp-2` (always pass `--repo`; `gh` defaults to upstream here). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
