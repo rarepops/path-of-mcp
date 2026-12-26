@@ -1,3 +1,13 @@
+VERSION[0.28.1-mcp.1][2026/12/26]
+
+--- Path of MCP 2 ---
+* Update to the official Path of Building 0.28.1
+* Add a minimum Runic Ward to the trade tools, and show it for shields in the Trader
+* Fix opening a build, or closing the Manage dialog, switching your active tree and sets
+* Fix copying, renaming and deleting loadouts whose passive tree is of an older version
+* Fix changes being lost after deleting the first loadout while it is active
+* Show the download of an update as a percentage
+
 VERSION[0.28.1][2026/12/24]
 
 --- Fixed Bugs ---
