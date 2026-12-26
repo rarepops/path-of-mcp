@@ -20,7 +20,7 @@ const readline = require("readline");
 const MODERN_VERSION = "2026-07-28";
 const META_VERSION = "io.modelcontextprotocol/protocolVersion";
 const DEFAULT_PORT = 49291;
-const APP = "Path of Building PoE2 (MCP)";
+const APP = "Path of MCP 2";
 const HOW_TO_ENABLE = `open ${APP}, then Options > Local MCP server > Configure..., tick Enable MCP server and Save`;
 
 // The user's Documents folder as Windows has it (it may be moved, to OneDrive for example), else ~/Documents.

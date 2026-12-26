@@ -31,8 +31,8 @@ body:
     id: version
     attributes:
       label: Which version do you use?
-      description: The number at the bottom left of the window, and the day you last downloaded or updated your copy.
-      placeholder: E.g. 0.28.1, updated on 25 December
+      description: The number at the bottom left of the window. If you run it from the repository, also the day you last updated it.
+      placeholder: E.g. 0.28.1-mcp.1
     validations:
       required: true
   - type: input

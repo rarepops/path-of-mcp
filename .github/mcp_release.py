@@ -119,7 +119,7 @@ def _git(*args: str) -> str | None:
 
 
 def our_entry(version: str, date: str, notes: list[str]) -> tuple[str, list[str]]:
-    return version, [f"VERSION[{version}][{date}]", "", "--- MCP server ---", *notes, ""]
+    return version, [f"VERSION[{version}][{date}]", "", "--- Path of MCP 2 ---", *notes, ""]
 
 
 def changelog(version: str, notes: list[str]) -> None:
@@ -145,18 +145,16 @@ def changelog(version: str, notes: list[str]) -> None:
     path.write_text(merge_changelog(official, list(ours.values())), encoding="utf-8", newline="")
 
 
-def release_notes(markdown: str) -> list[str]:
-    """Changelog lines from GitHub's generated release notes: '* <title> by @user in <url>' -> '* <title>'."""
-    lines = []
-    for line in markdown.splitlines():
-        match = re.match(r"^\* (.+?) by @\S+ in \S+$", line.strip())
-        if match:
-            lines.append(f"* {match.group(1)}")
-    return lines
+def release_notes(markdown: str, version: str) -> list[str]:
+    """The "* " lines under "## What's new in <version>", for changelog.txt. Stops at notes written for another version."""
+    _, heading, rest = markdown.partition(f"## What's new in {version}\n")
+    if not heading:
+        sys.exit(f"the release notes have no '## What's new in {version}'")
+    return [line for line in rest.split("\n## ")[0].splitlines() if line.startswith("* ")]
 
 
 def prepare(version: str, repo: str, notes_path: str | None) -> None:
-    notes = release_notes(pathlib.Path(notes_path).read_text(encoding="utf-8")) if notes_path else []
+    notes = release_notes(pathlib.Path(notes_path).read_text(encoding="utf-8"), version) if notes_path else []
     changelog(version, notes)
     sys.path.insert(0, str(pathlib.Path().absolute()))
     import update_manifest
@@ -291,7 +289,7 @@ def cli() -> None:
     p = commands.add_parser("prepare", help="rewrite manifest.xml for a release")
     p.add_argument("--version", required=True)
     p.add_argument("--repo", required=True, help="owner/name of the repository installs update from")
-    p.add_argument("--notes", help="GitHub's generated release notes (markdown), for changelog.txt")
+    p.add_argument("--notes", help="the release's page (markdown), whose list of news goes into changelog.txt")
     p = commands.add_parser("package", help="build the portable zip")
     p.add_argument("--branch", required=True, help="branch installs update from")
     p.add_argument("--out", required=True)

@@ -1,12 +1,12 @@
-; Installer for this fork's Path of Building (PoE2) with the MCP server. Built by `mcp_release.py installer`:
-;   makensis -DVERSION=0.24.0-mcp.1 -DSOURCE=<installed copy> -DOUTFILE=<setup.exe> -DREPO=owner/name mcp_installer.nsi
+; Installer for Path of MCP 2, this fork of Path of Building (PoE2). Built by `mcp_release.py installer`:
+;   makensis -DVERSION=0.28.1-mcp.1 -DSOURCE=<installed copy> -DOUTFILE=<setup.exe> -DREPO=owner/name mcp_installer.nsi
 ; It installs for the current user only, in its own folder, with its own shortcuts and uninstall entry, so it sits
 ; next to the official Path of Building (PoE2) without touching it. The program updates itself from this fork.
 
 Unicode true
 !include "MUI2.nsh"
 
-!define APP_NAME "Path of Building PoE2 (MCP)"
+!define APP_NAME "Path of MCP 2"
 !define EXE_NAME "Path of Building-PoE2.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 
@@ -28,7 +28,7 @@ VIAddVersionKey "LegalCopyright" "MIT License"
 
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "${APP_NAME} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "This installs Path of Building for Path of Exile 2, with the local MCP server.$\r$\n$\r$\nIt installs next to the official Path of Building (PoE2), if you have it, and does not change it. Both show the same builds. This one keeps its own settings.$\r$\n$\r$\nIt updates itself from github.com/${REPO}."
+!define MUI_WELCOMEPAGE_TEXT "This installs Path of MCP 2: Path of Building for Path of Exile 2, with a local MCP server.$\r$\n$\r$\nIt installs next to the official Path of Building (PoE2), if you have it, and does not change it. Both show the same builds. This one keeps its own settings.$\r$\n$\r$\nIt updates itself from github.com/${REPO}.$\r$\n$\r$\nThis product isn't affiliated with or endorsed by Grinding Gear Games in any way."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE_NAME}"
 !define MUI_FINISHPAGE_RUN_TEXT "Start ${APP_NAME}"
 !insertmacro MUI_PAGE_WELCOME

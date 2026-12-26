@@ -1,21 +1,21 @@
 {
   "manifest_version": "0.3",
   "name": "path-of-building-poe2",
-  "display_name": "Path of Building PoE2 (MCP)",
+  "display_name": "Path of MCP 2",
   "version": "0.0.0",
   "description": "Read and change the build open in Path of Building (PoE2), with its own calculations: stats, passive tree, items, skills, configuration, comparing builds and the trade site.",
-  "long_description": "Connects Claude to the MCP server built into this fork of Path of Building (PoE2). Claude can read the open build's stats, search and allocate passives, equip and craft items, change skills and the configuration, try a change before making it, compare builds and search the trade site, and every change shows in the Path of Building window as if made by hand. Every number comes from Path of Building itself.\n\nNeeds Path of Building PoE2 (MCP) running with its MCP server turned on (Options > Local MCP server > Configure... > Enable MCP server > Save). The extension finds the server's port and token in Path of Building's settings file by itself; nothing to copy.\n\nEverything stays on your computer: the extension talks only to Path of Building on 127.0.0.1.",
+  "long_description": "Connects Claude to the MCP server built into Path of MCP 2, a fork of Path of Building (PoE2). Claude can read the open build's stats, search and allocate passives, equip and craft items, change skills and the configuration, try a change before making it, compare builds and search the trade site, and every change shows in the Path of Building window as if made by hand. Every number comes from Path of Building itself.\n\nNeeds Path of MCP 2 running with its MCP server turned on (Options > Local MCP server > Configure... > Enable MCP server > Save). The extension finds the server's port and token in Path of Building's settings file by itself; nothing to copy.\n\nEverything stays on your computer: the extension talks only to Path of Building on 127.0.0.1.",
   "author": {
     "name": "Filipe Cavalcante",
     "url": "https://github.com/filipecavalc"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp.git"
+    "url": "https://github.com/rarepops/path-of-mcp-2.git"
   },
-  "homepage": "https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp",
-  "documentation": "https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/blob/feature/mcp-server/docs/mcp.md",
-  "support": "https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp/issues",
+  "homepage": "https://github.com/rarepops/path-of-mcp-2",
+  "documentation": "https://github.com/rarepops/path-of-mcp-2/blob/path-of-mcp/docs/mcp.md",
+  "support": "https://github.com/rarepops/path-of-mcp-2/issues",
   "license": "MIT",
   "keywords": [
     "path of exile",

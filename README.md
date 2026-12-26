@@ -4,7 +4,7 @@ Path of MCP 2 is a fork of [Path of Building 2](https://github.com/PathOfBuildin
 
 **Credits:** Path of Building is the work of the [Path of Building Community](https://github.com/PathOfBuildingCommunity) and its [contributors](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/graphs/contributors). The MCP server is the work of [Filipe Cavalcante](https://github.com/filipecavalc), whose [PathOfBuilding-PoE2-mcp](https://github.com/filipecavalc/PathOfBuilding-PoE2-mcp) Path of MCP 2 is based on. Both are under the [MIT licence](#licence), and so is this fork.
 
-Path of MCP 2 is a separate project. It is not made, supported or endorsed by the Path of Building Community or Grinding Gear Games, so please report its problems [here](https://github.com/rarepops/path-of-mcp-2/issues) and not to them.
+Path of MCP 2 is a separate project. It is not made, supported or endorsed by the Path of Building Community or Grinding Gear Games, so please report its problems [here](https://github.com/rarepops/path-of-mcp-2/issues) and not to them. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 <p float="middle">
   <img alt="Tree tab" src="https://github.com/user-attachments/assets/225bf25f-1ac4-4639-b280-565a24d2a2fc" width="48%" />
@@ -12,7 +12,7 @@ Path of MCP 2 is a separate project. It is not made, supported or endorsed by th
 </p>
 
 ## Download
-Path of MCP 2 has no installer yet: [run it from this repository](docs/mcp.md#running-path-of-mcp-2). The official Path of Building, without the MCP server, is on its [Releases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases) page.
+Download `Path-of-MCP-2-Setup.exe` from the [latest release](https://github.com/rarepops/path-of-mcp-2/releases/latest) and run it. [Running Path of MCP 2](docs/mcp.md#running-path-of-mcp-2) has the details, a copy that needs no installing, and how to connect your AI client. The official Path of Building, without the MCP server, is on its [Releases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases) page.
 
 ## Features
 * Comprehensive offence + defence calculations:
